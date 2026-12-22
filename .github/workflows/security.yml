@@ -1,0 +1,19 @@
+name: security
+on: [push, pull_request]
+jobs:
+  test-and-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt bandit pip-audit
+      - name: Security tests (OWASP Top 10 + prompt injection)
+        run: python -m pytest -q
+      - name: Static analysis (Bandit)
+        run: bandit -q -r app tools
+      - name: Known-vulnerable dependencies (OWASP A06)
+        run: pip-audit -r requirements.txt
+      - name: Prompt-injection evaluation
+        run: python -m tools.injection_eval
